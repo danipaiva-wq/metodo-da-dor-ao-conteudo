@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Método da Dor ao Conteúdo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#C9A96E;--gold-light:#E8D5B0;--gold-dark:#A07840;--off-white:#FAFAF7;--black:#1A1A18;--gray:#6B6B68;--light:#F0EDE6;--teal:#2D7D6E;--teal-light:#E8F4F1;--radius:12px}
+body{font-family:'DM Sans',sans-serif;background:var(--off-white);color:var(--black);min-height:100vh}
+.app{max-width:720px;margin:0 auto;padding:2rem 1.5rem}
+.header{text-align:center;padding:2rem 0 2.5rem;border-bottom:1px solid var(--gold-light)}
+.header h1{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;letter-spacing:0.08em}
+.header p{font-size:0.75rem;letter-spacing:0.18em;color:var(--gold);margin-top:0.5rem;text-transform:uppercase}
+.progress-bar{height:3px;background:var(--gold-light);border-radius:2px;margin:1.5rem 0 0}
+.progress-fill{height:100%;background:var(--gold);border-radius:2px;transition:width 0.4s ease}
+.steps-nav{display:flex;gap:0;margin:1.5rem 0;border:1px solid var(--gold-light);border-radius:var(--radius);overflow:hidden}
+.step-btn{flex:1;padding:0.6rem 0.2rem;font-size:0.62rem;font-family:'DM Sans',sans-serif;letter-spacing:0.04em;background:none;border:none;border-right:1px solid var(--gold-light);cursor:pointer;color:var(--gray);transition:all 0.2s;text-align:center;line-height:1.4}
+.step-btn:last-child{border-right:none}
+.step-btn.active{background:var(--black);color:var(--gold)}
+.step-btn.done{background:var(--light);color:var(--gold-dark)}
+.section{display:none;animation:fadeIn 0.3s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;margin:2rem 0 0.3rem}
+.gold-line{width:40px;height:1px;background:var(--gold);margin:0.5rem 0 0.5rem}
+.section-sub{font-size:0.8rem;color:var(--gray);letter-spacing:0.03em;margin-bottom:1.5rem;line-height:1.6}
+label{display:block;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);margin-bottom:0.4rem;margin-top:1.2rem}
+input,textarea,select{width:100%;padding:0.75rem 1rem;border:1px solid var(--gold-light);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;background:white;color:var(--black);outline:none;transition:border 0.2s}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+textarea{resize:vertical;min-height:80px;line-height:1.6}
+.btn-gold{background:var(--black);color:var(--gold);border:none;padding:0.85rem 2rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.82rem;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;margin-top:1.5rem;display:inline-block}
+.btn-gold:hover{background:var(--gold);color:var(--black)}
+.btn-outline{background:none;color:var(--gold-dark);border:1px solid var(--gold);padding:0.65rem 1.5rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.78rem;letter-spacing:0.06em;cursor:pointer;transition:all 0.2s;margin-top:0.8rem;display:inline-block;margin-left:0.5rem}
+.btn-outline:hover{background:var(--gold);color:var(--black)}
+.btn-copy{background:none;border:1px solid var(--gold-light);color:var(--gold-dark);padding:0.5rem 1.2rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:0.75rem;cursor:pointer;letter-spacing:0.04em;transition:all 0.2s;margin-top:0.8rem;display:inline-block}
+.btn-copy:hover{background:var(--light);border-color:var(--gold)}
+.dor-tag{display:inline-flex;align-items:center;gap:6px;background:var(--light);border:1px solid var(--gold-light);color:var(--black);padding:0.4rem 0.85rem;border-radius:20px;font-size:0.8rem;margin:0.3rem;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif}
+.dor-tag:hover{border-color:var(--gold)}
+.dor-tag.selected{background:var(--black);color:var(--gold);border-color:var(--black)}
+.dor-tag .rm{background:none;border:none;cursor:pointer;font-size:1rem;color:inherit;padding:0;line-height:1;margin-left:2px}
+.add-dor{display:flex;gap:0.5rem;margin-top:0.8rem;align-items:center}
+.add-dor input{flex:1;margin:0}
+.add-dor button{background:var(--black);color:var(--gold);border:none;padding:0 1.1rem;height:44px;border-radius:8px;cursor:pointer;font-size:1.3rem;flex-shrink:0}
+.add-dor button:hover{background:var(--gold);color:var(--black)}
+.missao-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-top:0.6rem}
+.missao-opt{border:1px solid var(--gold-light);border-radius:8px;padding:0.65rem;text-align:center;cursor:pointer;font-size:0.78rem;color:var(--gray);transition:all 0.2s;font-family:'DM Sans',sans-serif}
+.missao-opt:hover{border-color:var(--gold);color:var(--gold-dark)}
+.missao-opt.selected{background:var(--black);color:var(--gold);border-color:var(--black)}
+.result-block{background:white;border-left:3px solid var(--gold);padding:1rem 1.25rem;margin:0.8rem 0;border-radius:0 8px 8px 0}
+.rb-title{font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem;font-weight:500}
+.result-block p{font-size:0.87rem;line-height:1.75;color:var(--black);white-space:pre-wrap}
+/* Bloco de exemplo prático — verde teal */
+.exemplo-block{background:var(--teal-light);border-left:3px solid var(--teal);padding:1rem 1.25rem;margin:-0.2rem 0 0.8rem 0;border-radius:0 0 8px 8px}
+.ex-title{font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--teal);margin-bottom:0.5rem;font-weight:500}
+.exemplo-block p{font-size:0.83rem;line-height:1.7;color:#1a3a35;white-space:pre-wrap}
+.loading-box{text-align:center;padding:2.5rem;color:var(--gray);font-size:0.85rem;letter-spacing:0.05em;border:1px dashed var(--gold-light);border-radius:var(--radius);margin-top:1rem}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:0.5rem;margin-top:1rem}
+.cal-day{background:white;border:1px solid var(--gold-light);border-radius:8px;padding:0.7rem 0.3rem;text-align:center}
+.cal-day .dia{font-size:0.62rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--gray)}
+.cal-day .tipo{font-size:0.68rem;color:var(--gold-dark);margin-top:0.4rem;line-height:1.35;font-weight:500}
+.nav-btns{display:flex;gap:1rem;justify-content:flex-end;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--gold-light)}
+.btn-prev{background:none;border:1px solid var(--gold-light);color:var(--gray);padding:0.7rem 1.5rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;transition:all 0.2s}
+.btn-prev:hover{border-color:var(--gold);color:var(--gold-dark)}
+.btn-next{background:var(--black);color:var(--gold);border:none;padding:0.7rem 1.8rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.8rem;letter-spacing:0.08em;cursor:pointer;transition:all 0.2s}
+.btn-next:hover{background:var(--gold);color:var(--black)}
+.empty-msg{font-size:0.82rem;color:var(--gray);padding:0.5rem 0;font-style:italic}
+.dor-selecionada-info{margin-top:0.8rem;font-size:0.82rem;color:var(--gold-dark);padding:0.6rem 1rem;background:var(--light);border-radius:8px;display:none}
+.legend-row{display:flex;gap:1.5rem;margin-bottom:1rem;font-size:0.75rem}
+.legend-item{display:flex;align-items:center;gap:6px;color:var(--gray)}
+.leg-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+.ciclo-card{background:white;border:1px solid var(--gold-light);border-radius:var(--radius);padding:1.25rem;margin:0.6rem 0;cursor:pointer;transition:all 0.2s}
+.ciclo-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.ciclo-card.selected{border-color:var(--gold);border-width:2px;background:var(--light)}
+.ciclo-card h3{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:400;color:var(--black);margin-bottom:0.3rem}
+.ciclo-card p{font-size:0.8rem;color:var(--gray);line-height:1.6}
+.ciclo-card .ciclo-tag{display:inline-block;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-dark);background:var(--gold-light);padding:0.2rem 0.6rem;border-radius:20px;margin-bottom:0.5rem}
+.ciclo-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-top:1rem}
+.resumo-semana{background:var(--light);border-radius:var(--radius);padding:1.25rem;margin:1rem 0}
+.resumo-semana h4{font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-dark);margin-bottom:0.8rem}
+.resumo-item{display:flex;justify-content:space-between;font-size:0.82rem;padding:0.35rem 0;border-bottom:1px solid var(--gold-light)}
+.resumo-item:last-child{border-bottom:none}
+.resumo-label{color:var(--gray)}
+.resumo-valor{color:var(--black);font-weight:500;max-width:60%;text-align:right}
+
+
+.item-card{background:white;border:1px solid var(--gold-light);border-radius:8px;padding:10px 12px;margin:6px 0;position:relative}
+.item-card h4{font-size:0.85rem;font-weight:500;color:var(--black);margin-bottom:2px}
+.item-card p{font-size:0.78rem;color:var(--gray);line-height:1.5}
+.item-card .val{font-size:0.75rem;color:var(--gold-dark);margin-top:3px}
+.item-card .rm-btn{position:absolute;top:8px;right:8px;background:none;border:1px solid var(--gold-light);color:var(--gray);width:22px;height:22px;border-radius:4px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.item-card .rm-btn:hover{border-color:var(--gold);color:var(--gold-dark)}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Método da Dor ao Conteúdo</h1>
+    <p>Sistema estratégico de conteúdo para Instagram</p>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="pFill" style="width:14%"></div></div>
+  <div class="steps-nav">
+    <button class="step-btn active" onclick="goTo(0)">1<br>Identidade</button>
+    <button class="step-btn" onclick="goTo(1)">2<br>Dores</button>
+    <button class="step-btn" onclick="goTo(2)">3<br>Semana</button>
+    <button class="step-btn" onclick="goTo(3)">4<br>Análise</button>
+    <button class="step-btn" onclick="goTo(4)">5<br>Conteúdo</button>
+    <button class="step-btn" onclick="goTo(5)">6<br>Calendário</button>
+    <button class="step-btn" onclick="goTo(6)">7<br>Execução</button>
+    <button class="step-btn" onclick="goTo(7)">8<br>Próximo</button>
+  </div>
+
+  <!-- ETAPA 1 -->
+  <div id="s0" class="section active">
+    <h2 class="section-title">Identidade do Negócio</h2>
+    <div class="gold-line"></div>
+    <p class="section-sub">Preencha uma vez. Adicione quantos produtos e personas quiser — tudo fica salvo.</p>
+
+    <label>Seu nome</label>
+    <input id="i_nome" placeholder="Ex: Fernanda Souza">
+    <label>Sua área ou especialidade</label>
+    <input id="i_area" placeholder="Ex: Terapeuta de ciclicidade feminina">
+    <label>Sua missão</label>
+    <textarea id="i_missao" placeholder="Ex: Ajudo mulheres na menopausa a reconectarem com seu corpo e ciclo" style="min-height:60px"></textarea>
+
+    <label style="margin-top:1.5rem">Seus produtos</label>
+    <div id="prod-list"><p style="font-size:0.8rem;color:var(--gray);font-style:italic;padding:4px 0">Nenhum produto cadastrado ainda.</p></div>
+    <button class="btn-outline" onclick="togForm('prod-form')" style="margin-top:0.5rem;width:100%;text-align:left">+ Adicionar produto</button>
+    <div id="prod-form" style="display:none;margin-top:6px">
+      <div style="background:var(--light);border-radius:8px;padding:14px">
+        <label>Nome do produto</label><input id="pNome" placeholder="Ex: Análise Estratégica de Perfil">
+        <label>O que entrega</label><textarea id="pDesc" placeholder="Ex: Diagnóstico completo do Instagram com plano de ação em 48h" style="min-height:56px"></textarea>
+        <label>Valor</label><input id="pVal" placeholder="Ex: R$ 67">
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn-outline" onclick="togForm('prod-form')" style="flex:1;margin:0;text-align:center">Cancelar</button>
+          <button class="btn-gold" onclick="addProd()" style="flex:1;margin:0;text-align:center">Adicionar</button>
+        </div>
+      </div>
+    </div>
+
+    <label style="margin-top:1.5rem">Personas (clientes ideais)</label>
+    <div id="pers-list"><p style="font-size:0.8rem;color:var(--gray);font-style:italic;padding:4px 0">Nenhuma persona cadastrada ainda.</p></div>
+    <button class="btn-outline" onclick="togForm('pers-form')" style="margin-top:0.5rem;width:100%;text-align:left">+ Adicionar persona</button>
+    <div id="pers-form" style="display:none;margin-top:6px">
+      <div style="background:var(--light);border-radius:8px;padding:14px">
+        <label>Nome da persona</label><input id="perNome" placeholder="Ex: Fernanda — Terapeuta 45 anos">
+        <label>Quem é ela</label><textarea id="perDesc" placeholder="Ex: Sabe muito mas paralisa na hora de criar conteúdo" style="min-height:56px"></textarea>
+        <label>Transformação que busca</label><input id="perTransf" placeholder="Ex: Quer um Instagram que vende sem depender de tráfego">
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn-outline" onclick="togForm('pers-form')" style="flex:1;margin:0;text-align:center">Cancelar</button>
+          <button class="btn-gold" onclick="addPers()" style="flex:1;margin:0;text-align:center">Adicionar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn-next" onclick="salvarId()">Salvar e Continuar</button>
+    </div>
+  </div>
+
+  <!-- ETAPA 2 -->
+  <div id="s1" class="section">
+    <h2 class="section-title">Mapa de Dores</h2>
+    <div class="gold-line"></div>
+    <p class="section-sub">Cadastre as dores da sua cliente ideal. Vai acumulando ao longo do tempo.</p>
+    <div id="dores-box"></div>
+    <div class="add-dor">
+      <input id="nd" placeholder="Descreva uma dor da sua cliente...">
+      <button onclick="addDor()">+</button>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-prev" onclick="goTo(0)">Voltar</button>
+      <button class="btn-next" onclick="goTo(2)">Continuar</button>
+    </div>
+  </div>
+
+  <!-- ETAPA 3 -->
+  <div id="s2" class="section">
+    <h2 class="section-title">Dor da Semana</h2>
+    <div class="gold-line"></div>
+    <p class="section-sub">Escolha uma dor para trabalhar esta semana e defina a missão do conteúdo.</p>
+    <label>Missão desta semana</label>
+    <div class="missao-grid">
+      <div class="missao-opt" onclick="selMissao(this,'identificação')">Identificação</div>
+      <div class="missao-opt" onclick="selMissao(this,'consciência')">Consciência</div>
+      <div class="missao-opt" onclick="selMissao(this,'desejo')">Desejo</div>
+      <div class="missao-opt" onclick="selMissao(this,'confiança')">Confiança</div>
+      <div class="missao-opt" onclick="selMissao(this,'ação')">Ação</div>
+      <div class="missao-opt" onclick="selMissao(this,'venda')">Venda</div>
+    </div>
+    <label style="margin-top:1.5rem">Selecione a dor desta semana</label>
+    <div id="dores-sem"></div>
+    <div class="dor-selecionada-info" id="dsi"></div>
+    <div class="nav-btns">
+      <button class="btn-prev" onclick="goTo(1)">Voltar</button>
+      <button class="btn-next" onclick="goTo(3)">Continuar</button>
+    </div>
+  </div>
+
+  <!-- ETAPA 4 -->
+  <div id="s3" class="section">
+    <h2 class="section-title">Análise da Dor</h2>
+    <div class="gold-line"></div>
+    <p class="section-sub">A IA revela as camadas internas da sua cliente. O bloco verde mostra como usar cada insight no conteúdo.</p>
+    <div class="legend-row">
+      <div class="legend-item"><div class="leg-dot" style="background:var(--gold)"></div>Análise da IA</div>
+      <div class="legend-item"><div class="leg-dot" style="background:var(--teal)"></div>Como usar no conteúdo</div>
+    </div>
+    <div id="analise-box">
+      <button class="btn-gold" onclick="gerarAnalise()">Gerar Análise com IA</button>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-prev" onclick="goTo(2)">Voltar</button>
+      <button class="btn-next" onclick="goTo(4)">Continuar</button>
+    </div>
+  </div>
+
+  <!-- ETAPA 5 -->
+  <div id="s4" class="section">
+    <h2 class="section-title">Gerador de Conteúdo</h2>
+    <div class="gold-line"></div>
+    <p class="section-sub">7 conteúdos estratégicos para a semana. O bloco verde mostra um exemplo prático e o porquê funciona.</p>
+    <div class="legend-row">
+      <div class="legend-item"><div class="leg-dot" style="background:var(--gold)"></div>Conceito do conteúdo</div>
+      <div class="legend-item"><div class="leg-dot" style="background:var(--teal)"></div>Exemplo prático + porquê funciona</div>
+    </div>
+    <div id="cont-box">
+      <button class="btn-gold" onclick="gerarConteudo()">Gerar os 7 Conteúdos com IA</button>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-prev" onclick="goTo(3)">Voltar</button>
+      <button class="btn-next" onclick="goTo(5)">Continuar</button>
+    </div>
+  </div>
+
+  <!-- ETAPA 6 -->
+  <div id="s5" class="section">
+    <h2 class="section-title">Calendário da Semana</h2>
+    <div class="gold-line"></div>
+    <p class="section-sub">Distribuição estratégica dos conteúdos ao longo da semana.</p>
+    <div class="cal-grid">
+      <div class="cal-day"><div class="dia">Seg</div><div class="tipo">Identificação</div></div>
+      <div class="cal-day"><div class="dia">Ter</div><div class="tipo">Sintomas</div></div>
+      <div class="cal-day"><div class="dia">Qua</div><div class="tipo">História</div></div>
+      <div class="cal-day"><div class="dia">Qui</div><div class="tipo">Quebra de crença</div></div>
+      <div class="cal-day"><div class="dia">Sex</div><div class="tipo">Solução</div></div>
+      <div class="cal-day"><div class="dia">Sáb</div><div class="tipo">Bastidores</div></div>
+      <div class="cal-day"><div class="dia">Dom</div><div class="tipo">Oferta</div></div>
+    </div>
+    <div id="cal-resumo" style="margin-top:1.5rem"></div>
+    <br>
+    <button class="btn-copy" onclick="copCal()">Copiar calendário completo</button>
+    <div class="nav-btns">
+      <button class="btn-prev" onclick="goTo(4)">Voltar</button>
+      <button class="btn-next" onclick="goTo(6)">Continuar</button>
+    </div>
+  </div>
+
+  <!-- ETAPA 7 -->
+  <div id="s6" class="section">
+    <h2 class="section-title">Gerador de Execução</h2>
+    <div class="gold-line"></div>
+    <p class="section-sub">Roteiro, legenda, stories e CTA prontos. O bloco verde explica como adaptar cada parte para o seu estilo.</p>
+    <div class="legend-row">
+      <div class="legend-item"><div class="leg-dot" style="background:var(--gold)"></div>Conteúdo gerado</div>
+      <div class="legend-item"><div class="leg-dot" style="background:var(--teal)"></div>Como adaptar e aplicar</div>
+    </div>
+    <label>Tipo de conteúdo</label>
+    <select id="exec-tipo">
+      <option value="">Selecione o conteúdo...</option>
+      <option>Identificação</option>
+      <option>Sintomas</option>
+      <option>História</option>
+      <option>Quebra de crença</option>
+      <option>Solução</option>
+      <option>Bastidores</option>
+      <option>Oferta</option>
+    </select>
+    <button class="btn-gold" onclick="gerarExec()">Gerar Execução com IA</button>
+    <div id="exec-box" style="margin-top:1.5rem"></div>
+    <div class="nav-btns">
+      <button class="btn-prev" onclick="goTo(5)">Voltar</button>
+      <button class="btn-next" onclick="goTo(7)">Próximo Ciclo</button>
+    </div>
+  </div>
+
+  <!-- ETAPA 8 -->
+  <div id="s7" class="section">
+    <h2 class="section-title">Próximo Ciclo</h2>
+    <div class="gold-line"></div>
+    <p class="section-sub">Você concluiu o ciclo desta semana. Escolha o próximo tipo de conteúdo para continuar empilhando desejo e autoridade.</p>
+
+    <div class="resumo-semana">
+      <h4>Resumo desta semana</h4>
+      <div class="resumo-item"><span class="resumo-label">Dor trabalhada</span><span class="resumo-valor" id="res-dor">—</span></div>
+      <div class="resumo-item"><span class="resumo-label">Missão</span><span class="resumo-valor" id="res-missao">—</span></div>
+      <div class="resumo-item"><span class="resumo-label">Conteúdos gerados</span><span class="resumo-valor">7 conteúdos</span></div>
+    </div>
+
+    <label>Escolha a estratégia da próxima semana</label>
+    <div class="ciclo-grid">
+      <div class="ciclo-card" onclick="selCiclo(this,'prova')">
+        <div class="ciclo-tag">Empilhar desejo</div>
+        <h3>Prova Social</h3>
+        <p>Depoimentos, resultados de clientes, transformações reais. Faz a audiência querer o que os outros já têm.</p>
+      </div>
+      <div class="ciclo-card" onclick="selCiclo(this,'autoridade')">
+        <div class="ciclo-tag">Construir autoridade</div>
+        <h3>Autoridade</h3>
+        <p>Conhecimento profundo sem vender nada. Mostra que você domina o assunto e merece confiança.</p>
+      </div>
+      <div class="ciclo-card" onclick="selCiclo(this,'conexao')">
+        <div class="ciclo-tag">Criar laço emocional</div>
+        <h3>Conexão Pessoal</h3>
+        <p>Sua história, vulnerabilidade estratégica, bastidores da vida. O que cria amor pela sua marca.</p>
+      </div>
+      <div class="ciclo-card" onclick="selCiclo(this,'novaDor')">
+        <div class="ciclo-tag">Nova dor</div>
+        <h3>Repetir com Nova Dor</h3>
+        <p>Escolher outra dor do mapa e rodar o método completo novamente. Conteúdo sempre fresco.</p>
+      </div>
+    </div>
+
+    <div id="ciclo-gerado" style="margin-top:1.5rem"></div>
+
+    <div class="nav-btns">
+      <button class="btn-prev" onclick="goTo(6)">Voltar</button>
+      <button class="btn-next" onclick="iniciarNovoCiclo()">Iniciar Novo Ciclo</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var E={step:0,id:{},prods:[],pers:[],perSel:'',prodSel:'',dores:[],dorSem:'',missao:'',analise:'',analiseEx:'',conteudos:'',conteudosEx:'',exec:'',execEx:''};
+var PROG=[14,28,42,57,71,85,100,100];
+
+function togForm(id){var f=document.getElementById(id);if(f)f.style.display=f.style.display==='none'?'block':'none';}
+
+function fillId(){
+  var sv2=function(id,v){var e=document.getElementById(id);if(e&&v)e.value=v;};
+  sv2('i_nome',E.id.nome);sv2('i_area',E.id.area);sv2('i_missao',E.id.missao);
+  rProds();rPers();rProdSem();rPersSem();
+}
+
+function salvarId(){
+  E.id={nome:gv('i_nome'),area:gv('i_area'),missao:gv('i_missao')};sv();gt(1);
+}
+
+function addProd(){var n=gv('pNome'),d=gv('pDesc'),v=gv('pVal');if(!n)return;E.prods.push({nome:n,desc:d,val:v});sv();rProds();rProdSem();var c=['pNome','pDesc','pVal'];c.forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});togForm('prod-form');}
+function rmProd(i){if(E.prodSel===E.prods[i].nome)E.prodSel='';E.prods.splice(i,1);sv();rProds();rProdSem();}
+function rProds(){var c=document.getElementById('prod-list');if(!c)return;if(!E.prods.length){c.innerHTML='<p style="font-size:0.8rem;color:var(--gray);font-style:italic;padding:4px 0">Nenhum produto ainda.</p>';return;}c.innerHTML=E.prods.map(function(p,i){return'<div class="item-card"><button class="rm-btn" onclick="rmProd('+i+')">x</button><h4>'+esc(p.nome)+'</h4><p>'+esc(p.desc)+'</p><p class="val">'+esc(p.val)+'</p></div>';}).join('');}
+
+function addPers(){var n=gv('perNome'),d=gv('perDesc'),t=gv('perTransf');if(!n)return;E.pers.push({nome:n,desc:d,transf:t});sv();rPers();rPersSem();var c=['perNome','perDesc','perTransf'];c.forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});togForm('pers-form');}
+function rmPers(i){if(E.perSel===E.pers[i].nome)E.perSel='';E.pers.splice(i,1);sv();rPers();rPersSem();}
+function rPers(){var c=document.getElementById('pers-list');if(!c)return;if(!E.pers.length){c.innerHTML='<p style="font-size:0.8rem;color:var(--gray);font-style:italic;padding:4px 0">Nenhuma persona ainda.</p>';return;}c.innerHTML=E.pers.map(function(p,i){return'<div class="item-card"><button class="rm-btn" onclick="rmPers('+i+')">x</button><h4>'+esc(p.nome)+'</h4><p>'+esc(p.desc)+'</p><p class="val">Busca: '+esc(p.transf)+'</p></div>';}).join('');}
+
+function rProdSem(){var c=document.getElementById('prod-sem');if(!c)return;if(!E.prods.length){c.innerHTML='<p style="font-size:0.8rem;color:var(--gray);font-style:italic">Adicione produtos na etapa 1.</p>';return;}c.innerHTML=E.prods.map(function(p){var s=E.prodSel===p.nome?' selected':'';return'<span class="dor-tag'+s+'" onclick="selProd(''+esc(p.nome)+'')">'+esc(p.nome)+'</span>';}).join('');var inf=document.getElementById('prod-info');var prod=E.prods.find(function(p){return p.nome===E.prodSel;});if(inf&&prod){inf.style.display='block';inf.textContent=prod.val?prod.nome+' — '+prod.val:prod.nome;}else if(inf)inf.style.display='none';}
+function selProd(n){E.prodSel=n;sv();rProdSem();}
+
+function rPersSem(){var c=document.getElementById('pers-sem');if(!c)return;if(!E.pers.length){c.innerHTML='<p style="font-size:0.8rem;color:var(--gray);font-style:italic">Adicione personas na etapa 1.</p>';return;}c.innerHTML=E.pers.map(function(p){var s=E.perSel===p.nome?' selected':'';return'<span class="dor-tag'+s+'" onclick="selPer(''+esc(p.nome)+'')">'+esc(p.nome)+'</span>';}).join('');var inf=document.getElementById('pers-info');var per=E.pers.find(function(p){return p.nome===E.perSel;});if(inf&&per){inf.style.display='block';inf.textContent=per.transf||per.desc;}else if(inf)inf.style.display='none';}
+function selPer(n){E.perSel=n;sv();rPersSem();}
+
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function load(){
+  try{var s=localStorage.getItem('mdac2');if(s)E=Object.assign(E,JSON.parse(s));}catch(e){}
+  fillId();renderDores();renderDoresSem();
+}
+
+function save(){try{localStorage.setItem('mdac2',JSON.stringify(E));}catch(e){}}
+
+function goTo(n){
+  document.getElementById('s'+E.step).classList.remove('active');
+  var btns=document.querySelectorAll('.step-btn');
+  btns[E.step].classList.remove('active');
+  btns[E.step].classList.add('done');
+  E.step=n;
+  document.getElementById('s'+n).classList.add('active');
+  btns.forEach(function(b,i){b.classList.remove('active');if(i===n)b.classList.add('active');});
+  document.getElementById('pFill').style.width=PROG[n]+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(n===7)atualizarResumo();
+}
+
+function fillId(){
+  ['v','q','t','p','val'].forEach(function(k){
+    var el=document.getElementById('i_'+k);
+    if(el&&E.id[k])el.value=E.id[k];
+  });
+}
+
+function salvarId(){
+  E.id={v:gv('i_v'),q:gv('i_q'),t:gv('i_t'),p:gv('i_p'),val:gv('i_val')};
+  save();goTo(1);
+}
+
+function gv(id){var el=document.getElementById(id);return el?el.value:'';}
+
+function addDor(){
+  var el=document.getElementById('nd');
+  var val=el.value.trim();
+  if(!val)return;
+  E.dores.push(val);el.value='';
+  save();renderDores();renderDoresSem();
+}
+
+function rmDor(i){
+  if(E.dorSem===E.dores[i])E.dorSem='';
+  E.dores.splice(i,1);
+  save();renderDores();renderDoresSem();
+}
+
+function renderDores(){
+  var c=document.getElementById('dores-box');if(!c)return;
+  if(!E.dores.length){c.innerHTML='<p class="empty-msg">Nenhuma dor cadastrada ainda.</p>';return;}
+  c.innerHTML=E.dores.map(function(d,i){
+    return '<span class="dor-tag">'+escHtml(d)+' <button class="rm" onclick="rmDor('+i+')">×</button></span>';
+  }).join('');
+}
+
+function renderDoresSem(){
+  var c=document.getElementById('dores-sem');if(!c)return;
+  if(!E.dores.length){c.innerHTML='<p class="empty-msg">Adicione dores na etapa anterior primeiro.</p>';return;}
+  c.innerHTML=E.dores.map(function(d,i){
+    var sel=E.dorSem===d?' selected':'';
+    return '<span class="dor-tag'+sel+'" onclick="selDor('+i+')">'+escHtml(d)+'</span>';
+  }).join('');
+  var dsi=document.getElementById('dsi');
+  if(dsi){
+    if(E.dorSem){dsi.style.display='block';dsi.textContent='Selecionada: '+E.dorSem;}
+    else{dsi.style.display='none';}
+  }
+}
+
+function selDor(i){E.dorSem=E.dores[i];save();renderDoresSem();}
+
+function selMissao(el,m){
+  document.querySelectorAll('.missao-opt').forEach(function(o){o.classList.remove('selected');});
+  el.classList.add('selected');E.missao=m;save();
+}
+
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+async function callAI(prompt){
+  var r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+  });
+  var d=await r.json();
+  return d.content&&d.content[0]?d.content[0].text:'';
+}
+
+function parseBlocos(txt){
+  var blocos=[];
+  var partes=txt.split(/\n\n+/).filter(function(b){return b.trim();});
+  partes.forEach(function(b){
+    var ls=b.split('\n');
+    var titulo=ls[0].replace(/\*\*/g,'').replace(/^\d+\.\s*/,'').replace(/:$/,'').trim();
+    var corpo=ls.slice(1).join('\n').replace(/\*\*/g,'').trim();
+    if(titulo&&corpo)blocos.push({titulo:titulo,corpo:corpo});
+  });
+  return blocos;
+}
+
+function renderComExemplos(blocos,exemplos,containerId,copyKey,regenFn){
+  var c=document.getElementById(containerId);if(!c)return;
+  var html='';
+  blocos.forEach(function(b,i){
+    html+='<div class="result-block"><div class="rb-title">'+escHtml(b.titulo)+'</div><p>'+escHtml(b.corpo)+'</p></div>';
+    var ex=exemplos[i]||{};
+    if(ex.exemplo||ex.porque||ex.como){
+      html+='<div class="exemplo-block"><div class="ex-title">Como usar no conteúdo</div>';
+      if(ex.exemplo)html+='<p><strong>Exemplo prático:</strong> '+escHtml(ex.exemplo)+'</p>';
+      if(ex.porque)html+='<p style="margin-top:0.5rem"><strong>Por que funciona:</strong> '+escHtml(ex.porque)+'</p>';
+      if(ex.como)html+='<p style="margin-top:0.5rem"><strong>Como aplicar agora:</strong> '+escHtml(ex.como)+'</p>';
+      html+='</div>';
+    }
+  });
+  html+='<div style="margin-top:1rem"><button class="btn-copy" onclick="cop(\''+copyKey+'\')">Copiar tudo</button>';
+  html+='<button class="btn-outline" onclick="'+regenFn+'()">Gerar novamente</button></div>';
+  c.innerHTML=html;
+}
+
+async function gerarAnalise(){
+  if(!E.dorSem){alert('Selecione uma dor na etapa anterior.');return;}
+  var c=document.getElementById('analise-box');
+  c.innerHTML='<div class="loading-box">Analisando as camadas profundas da sua cliente...</div>';
+  var per=E.pers.find(function(p){return p.nome===E.perSel;})||{};
+    var prod=E.prods.find(function(p){return p.nome===E.prodSel;})||{};
+    var id=E.id;
+    var ctx='Profissional: '+id.nome+' ('+id.area+')\nMissão: '+id.missao+'\nPersona: '+(per.nome||'')+(per.desc?'\nPerfil: '+per.desc:'')+(per.transf?'\nBusca: '+per.transf:'')+'\nProduto: '+(prod.nome||'')+(prod.desc?'\nEntrega: '+prod.desc:'')+(prod.val?'\nValor: '+prod.val:'');
+
+  var pAnalise='Você é especialista em comportamento humano e marketing emocional.\n\nNegócio: '+id.v+'\nCliente: '+id.q+'\nTransformação: '+id.t+'\n\nDor da semana: '+E.dorSem+'\nMissão: '+E.missao+'\n\nAnalise essa dor em 4 blocos:\n\n1. O QUE ELA SENTE\n[emoções internas, medos ocultos, frustrações silenciosas — 3 frases reveladoras]\n\n2. O QUE ELA PENSA\n[diálogo interno, crenças limitantes, pensamentos recorrentes — 3 frases]\n\n3. O QUE ELA FAZ\n[comportamentos, padrões, ações ou omissões — 3 frases]\n\n4. O QUE ELA PRECISA OUVIR\n[mensagem que toca a alma — 3 frases transformadoras]\n\nEscreva de forma profunda, humana. Fuja do óbvio.';
+
+  var pEx='Com base nessa análise de dor abaixo, gere exemplos práticos para cada um dos 4 blocos.\n\nNegócio: '+id.v+'\nCliente: '+id.q+'\nDor: '+E.dorSem+'\n\nPara cada bloco responda em JSON puro (sem markdown, sem explicação extra):\n[{"exemplo":"frase de conteúdo real que usa esse insight","porque":"por que essa abordagem conecta psicologicamente","como":"ação imediata para aplicar isso no post de hoje"},{"exemplo":"...","porque":"...","como":"..."},{"exemplo":"...","porque":"...","como":"..."},{"exemplo":"...","porque":"...","como":"..."}]';
+
+  try{
+    E.analise=await callAI(pAnalise);
+    save();
+    var blocos=parseBlocos(E.analise);
+    var exTxt=await callAI(pEx+'\n\nAnálise: '+E.analise.substring(0,600));
+    var exemplos=[];
+    try{
+      var clean=exTxt.replace(/```json|```/g,'').trim();
+      exemplos=JSON.parse(clean);
+    }catch(e){exemplos=[];}
+    E.analiseEx=JSON.stringify(exemplos);
+    save();
+    renderComExemplos(blocos,exemplos,'analise-box','analise','gerarAnalise');
+  }catch(e){
+    c.innerHTML='<p style="color:var(--gray);font-size:0.85rem;padding:1rem">Erro de conexão. Tente novamente.</p><button class="btn-gold" onclick="gerarAnalise()">Tentar novamente</button>';
+  }
+}
+
+async function gerarConteudo(){
+  if(!E.dorSem){alert('Complete as etapas anteriores.');return;}
+  var c=document.getElementById('cont-box');
+  c.innerHTML='<div class="loading-box">Criando os 7 conteúdos estratégicos da semana...</div>';
+  var id=E.id;
+
+  var pCont='Você é especialista em criação de conteúdo para Instagram para mulheres empreendedoras.\n\nNegócio: '+id.v+'\nCliente: '+id.q+'\nDor da semana: '+E.dorSem+'\nMissão: '+E.missao+'\n\nCrie 7 conteúdos. Para cada um escreva o conceito central (2-3 frases poderosas):\n\n1. IDENTIFICAÇÃO:\n\n2. SINTOMAS:\n\n3. HISTÓRIA:\n\n4. QUEBRA DE CRENÇA:\n\n5. SOLUÇÃO:\n\n6. BASTIDORES:\n\n7. OFERTA:\n\nRegra: Dor — Consciência — Clareza — Ação — Transformação.';
+
+  var pEx='Para cada um dos 7 conteúdos abaixo, gere exemplos práticos.\n\nNegócio: '+id.v+'\nCliente: '+id.q+'\nDor: '+E.dorSem+'\n\nResponda SOMENTE em JSON puro (array de 7 objetos, sem markdown):\n[{"exemplo":"exemplo de frase/gancho real para esse conteúdo","porque":"por que esse tipo de conteúdo funciona para essa persona","como":"como executar esse conteúdo agora — formato, tom, o que mostrar"},...]';
+
+  try{
+    E.conteudos=await callAI(pCont);
+    save();
+    var blocos=parseBlocos(E.conteudos);
+    var exTxt=await callAI(pEx+'\n\nConteúdos: '+E.conteudos.substring(0,800));
+    var exemplos=[];
+    try{
+      var clean=exTxt.replace(/```json|```/g,'').trim();
+      exemplos=JSON.parse(clean);
+    }catch(e){exemplos=[];}
+    E.conteudosEx=JSON.stringify(exemplos);
+    save();
+    renderComExemplos(blocos,exemplos,'cont-box','conteudos','gerarConteudo');
+    var cr=document.getElementById('cal-resumo');
+    if(cr)cr.innerHTML='<p style="font-size:0.82rem;color:var(--gray)">Conteúdos gerados. Veja o calendário acima para a distribuição da semana.</p>';
+  }catch(e){
+    c.innerHTML='<p style="color:var(--gray);font-size:0.85rem;padding:1rem">Erro. Tente novamente.</p><button class="btn-gold" onclick="gerarConteudo()">Tentar novamente</button>';
+  }
+}
+
+async function gerarExec(){
+  var tipo=document.getElementById('exec-tipo').value;
+  if(!tipo){alert('Selecione o tipo de conteúdo.');return;}
+  if(!E.dorSem){alert('Complete as etapas anteriores.');return;}
+  var c=document.getElementById('exec-box');
+  c.innerHTML='<div class="loading-box">Gerando roteiro, legenda, stories e CTA...</div>';
+  var id=E.id;
+
+  var pExec='Você é especialista em criação de conteúdo para Instagram.\n\nNegócio: '+id.v+'\nCliente: '+id.q+'\nDor: '+E.dorSem+'\nMissão: '+E.missao+'\nTipo: '+tipo+'\n\nCrie execução completa em 4 blocos:\n\nROTEIRO DE REELS:\n[gancho 3 segundos + desenvolvimento + virada emocional]\n\nLEGENDA COMPLETA:\n[abertura + desenvolvimento emocional + CTA natural]\n\nSEQUÊNCIA DE STORIES (5 stories):\n[Story 1 / Story 2 / Story 3 / Story 4 / Story 5]\n\nCTA + PERGUNTA DE ENGAJAMENTO:\n[chamada para ação + pergunta que convida a comentar]\n\nRegra: Simples. Narrativa antes de explicação.';
+
+  var pEx='Para cada um dos 4 blocos de execução abaixo, explique como adaptar para o estilo pessoal da criadora.\n\nNegócio: '+id.v+'\nTipo de conteúdo: '+tipo+'\nDor: '+E.dorSem+'\n\nResponda SOMENTE em JSON puro (array de 4 objetos):\n[{"exemplo":"variação alternativa do conteúdo com tom mais pessoal","porque":"por que esse formato funciona para esse tipo de conteúdo","como":"dica prática de como gravar/escrever isso de forma autêntica"},...]';
+
+  try{
+    E.exec=await callAI(pExec);
+    save();
+    var blocos=parseBlocos(E.exec);
+    var exTxt=await callAI(pEx+'\n\nExecução: '+E.exec.substring(0,800));
+    var exemplos=[];
+    try{
+      var clean=exTxt.replace(/```json|```/g,'').trim();
+      exemplos=JSON.parse(clean);
+    }catch(e){exemplos=[];}
+    E.execEx=JSON.stringify(exemplos);
+    save();
+    renderComExemplos(blocos,exemplos,'exec-box','exec','gerarExec');
+  }catch(e){
+    c.innerHTML='<p style="color:var(--gray);font-size:0.85rem;padding:1rem">Erro. Tente novamente.</p>';
+  }
+}
+
+function cop(key){
+  var txts={analise:E.analise,conteudos:E.conteudos,exec:E.exec};
+  var txt=txts[key]||'';
+  if(!txt){alert('Nada para copiar ainda.');return;}
+  navigator.clipboard.writeText(txt).catch(function(){
+    var ta=document.createElement('textarea');ta.value=txt;
+    document.body.appendChild(ta);ta.select();
+    document.execCommand('copy');document.body.removeChild(ta);
+  });
+  var btns=document.querySelectorAll('.btn-copy');
+  btns.forEach(function(b){
+    var orig=b.textContent;
+    if(orig.indexOf('Copiar')>-1){b.textContent='Copiado!';setTimeout(function(){b.textContent=orig;},2000);}
+  });
+}
+
+function copCal(){
+  var txt='CALENDÁRIO DA SEMANA\nDor: '+E.dorSem+'\nMissão: '+E.missao+'\n\nSegunda — Identificação\nTerça — Sintomas\nQuarta — História\nQuinta — Quebra de crença\nSexta — Solução\nSábado — Bastidores\nDomingo — Oferta\n\n'+(E.conteudos||'Gere os conteúdos na etapa 5 primeiro.');
+  navigator.clipboard.writeText(txt).catch(function(){
+    var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+  });
+}
+
+
+var cicloSelecionado='';
+
+function selCiclo(el,tipo){
+  document.querySelectorAll('.ciclo-card').forEach(function(c){c.classList.remove('selected');});
+  el.classList.add('selected');
+  cicloSelecionado=tipo;
+  gerarOrientacaoCiclo(tipo);
+}
+
+async function gerarOrientacaoCiclo(tipo){
+  var c=document.getElementById('ciclo-gerado');
+  c.innerHTML='<div class="loading-box">Gerando orientação para o próximo ciclo...</div>';
+  var id=E.id;
+  var nomes={prova:'Prova Social',autoridade:'Autoridade',conexao:'Conexão Pessoal',novaDor:'Nova Dor'};
+  var p='Você é especialista em estratégia de conteúdo para Instagram para mulheres empreendedoras.
+
+Negócio: '+id.v+'
+Cliente: '+id.q+'
+Dor trabalhada esta semana: '+E.dorSem+'
+Próxima estratégia escolhida: '+nomes[tipo]+'
+
+Gere uma orientação completa para a próxima semana de conteúdo em 3 blocos:
+
+1. POR QUE ESSA ESTRATÉGIA AGORA
+[explique por que esse tipo de conteúdo é o mais inteligente depois do ciclo atual — 2-3 frases]
+
+2. OS 3 MELHORES TEMAS PARA ESTA SEMANA
+[liste 3 temas específicos baseados no negócio e cliente da usuária]
+
+3. COMO COMEÇAR SEGUNDA-FEIRA
+[ação concreta e simples para o primeiro post da semana — sem paralisia]
+
+Escreva de forma direta, prática e encorajadora. Ela precisa sair daqui sabendo exatamente o que fazer.';
+  try{
+    var txt=await callAI(p);
+    var blocos=parseBlocos(txt);
+    var html='';
+    blocos.forEach(function(b){
+      html+='<div class="result-block"><div class="rb-title">'+escHtml(b.titulo)+'</div><p>'+escHtml(b.corpo)+'</p></div>';
+    });
+    html+='<button class="btn-copy" onclick="copTextoLivre(''+escHtml(txt).replace(/'/g,"\'")+'')">Copiar orientação</button>';
+    c.innerHTML=html;
+  }catch(e){
+    c.innerHTML='<p style="color:var(--gray);font-size:0.85rem;padding:1rem">Erro. Tente novamente.</p>';
+  }
+}
+
+function copTextoLivre(txt){
+  navigator.clipboard.writeText(txt).catch(function(){
+    var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+  });
+}
+
+function iniciarNovoCiclo(){
+  if(cicloSelecionado==='novaDor'){
+    E.dorSem='';E.missao='';E.analise='';E.conteudos='';E.exec='';
+    save();
+    document.querySelectorAll('.step-btn').forEach(function(b){b.classList.remove('done','active');});
+    document.querySelectorAll('.missao-opt').forEach(function(o){o.classList.remove('selected');});
+    renderDoresSem();
+    document.getElementById('analise-box').innerHTML='<button class="btn-gold" onclick="gerarAnalise()">Gerar Análise com IA</button>';
+    document.getElementById('cont-box').innerHTML='<button class="btn-gold" onclick="gerarConteudo()">Gerar os 7 Conteúdos com IA</button>';
+    document.getElementById('exec-box').innerHTML='';
+    goTo(2);
+  } else {
+    alert('Ótimo! A orientação para o próximo ciclo foi gerada. Copie e comece na segunda-feira.');
+  }
+}
+
+function atualizarResumo(){
+  var rd=document.getElementById('res-dor');
+  var rm=document.getElementById('res-missao');
+  if(rd)rd.textContent=E.dorSem||'—';
+  if(rm)rm.textContent=E.missao||'—';
+}
+
+document.getElementById('nd').addEventListener('keydown',function(e){if(e.key==='Enter')addDor();});
+load();
+</script>
+</body>
+</html>
